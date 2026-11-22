@@ -21,15 +21,15 @@ public class GetOrderTest extends BaseTest {
     @DisplayName("Получение списка заказов авторизованным пользователем")
     void getOrderWithAuth() {
         Response login = authApi.login(new Login("change@test.ru", "12345678"));
-        compareRequest(login);
+        compareSuccess(login);
         String token = login.jsonPath().getString("accessToken");
 
         Response orders = orderApi.getOrders(token);
-        compareRequest1(orders);
+        compareOrdersNotEmpty(orders);
     }
 
     @Step("Проверка: статус 200 и success: true")
-    public void compareRequest(Response response) {
+    public void compareSuccess(Response response) {
         response.then()
                 .body("success", equalTo(true))
                 .and()
@@ -37,7 +37,7 @@ public class GetOrderTest extends BaseTest {
     }
 
     @Step("Проверка: статус 200, success: true, orders не пустой")
-    public void compareRequest1(Response response) {
+    public void compareOrdersNotEmpty(Response response) {
         response.then()
                 .body("success", equalTo(true))
                 .and()
@@ -50,11 +50,11 @@ public class GetOrderTest extends BaseTest {
     @DisplayName("Получение списка заказов не авторизованным пользователем")
     void getOrderWithoutAuth() {
         Response response = orderApi.getOrdersWithoutAuth();
-        compareRequest2(response);
+        compareUnauthorized(response);
     }
 
     @Step("Проверка: статус 401 и success: false")
-    public void compareRequest2(Response response) {
+    public void compareUnauthorized(Response response) {
         response.then()
                 .body("success", equalTo(false))
                 .and()
